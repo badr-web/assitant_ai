@@ -14,16 +14,24 @@ client = OpenAI(
     base_url="https://openrouter.ai/api/v1"
 )
 
-# Send a request to the AI model
+# Get the user's question
+question = input("Ask your programming question: ")
+
+# Send the request to the AI model
 res = client.chat.completions.create(
     model="openrouter/free",
     messages=[
         {
+            "role": "system",
+            "content": "You are a helpful assistant."
+        },
+        {
             "role": "user",
-            "content": "Explain Python in a simple way."
+            "content": question
         }
     ]
 )
 
-# Display the response
+# Display the AI response
+print("\nAI Answer:")
 print(res.choices[0].message.content)
