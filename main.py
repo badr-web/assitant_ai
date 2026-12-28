@@ -14,9 +14,6 @@ client = OpenAI(
     base_url="https://openrouter.ai/api/v1"
 )
 
-# Get the user's question
-# question = input("Ask your programming question: ")
-
 # Conversation history
 messages = [
     {
@@ -24,35 +21,36 @@ messages = [
         "content": "You are a friendly AI assistant. Answer in simple French."
     }
 ]
+print("Welcome to the AI assistant! Type 'exit' to quit.")
 
-messages.append({
-    "role": "user",
-    "content": "My name is Amine and I am learning Python"
-})
+while True:
+    question = input("\nYou: ")
 
-res = client.chat.completions.create(
-    model="openrouter/free",
-    messages=messages
-)
+    if question.lower() == "exit":
+        break
 
-answer = res.choices[0].message.content
-print("\nAI:", answer)
+    # Save user message
+    messages.append({
+        "role": "user",
+        "content": question
+    })
 
-# Save the conversation history
-messages.append({
-    "role": "assistant",
-    "content": answer
-})
+    res = client.chat.completions.create(
+        model="openrouter/free",
+        messages=messages,
+        stream=True
+    )
 
-# Second question
-messages.append({
-    "role": "user",
-    "content": "What programming language am I learning?"
-})
+    answer = ""
+    for chunk in res:
+        content= chunk.choices[0].delta.content
+        if content is not None:
+            print(content, end="", flush=True)
+            answer += content
 
-res2 = client.chat.completions.create(
-    model="openrouter/free",
-    messages=messages
-)
 
-print("\nAI:", res2.choices[0].message.content)
+    # Save AI response
+    messages.append({
+        "role": "assistant",
+        "content": answer
+    })
