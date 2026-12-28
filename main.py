@@ -15,23 +15,44 @@ client = OpenAI(
 )
 
 # Get the user's question
-question = input("Ask your programming question: ")
+# question = input("Ask your programming question: ")
 
-# Send the request to the AI model
+# Conversation history
+messages = [
+    {
+        "role": "system",
+        "content": "You are a friendly AI assistant. Answer in simple French."
+    }
+]
+
+messages.append({
+    "role": "user",
+    "content": "My name is Amine and I am learning Python"
+})
+
 res = client.chat.completions.create(
     model="openrouter/free",
-    messages=[
-        {
-            "role": "system",
-            "content": "You are a helpful assistant."
-        },
-        {
-            "role": "user",
-            "content": question
-        }
-    ]
+    messages=messages
 )
 
-# Display the AI response
-print("\nAI Answer:")
-print(res.choices[0].message.content)
+answer = res.choices[0].message.content
+print("\nAI:", answer)
+
+# Save the conversation history
+messages.append({
+    "role": "assistant",
+    "content": answer
+})
+
+# Second question
+messages.append({
+    "role": "user",
+    "content": "What programming language am I learning?"
+})
+
+res2 = client.chat.completions.create(
+    model="openrouter/free",
+    messages=messages
+)
+
+print("\nAI:", res2.choices[0].message.content)
