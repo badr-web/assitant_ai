@@ -21,6 +21,7 @@ messages = [
         "content": "You are a friendly AI assistant. Answer in simple French."
     }
 ]
+print("Welcome to the AI assistant! Type 'exit' to quit.")
 
 while True:
     question = input("\nYou: ")
